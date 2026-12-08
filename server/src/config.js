@@ -1,0 +1,37 @@
+import { z } from 'zod';
+
+const EnvSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  MONGODB_URI: z
+    .string({ error: 'is required' })
+    .regex(/^mongodb(\+srv)?:\/\//, {
+      error: 'must start with mongodb:// or mongodb+srv://',
+    }),
+});
+
+/**
+ * Read settings from environment variables, once, at startup.
+ * Throws a readable error listing every problem. Values are never
+ * included in the error, because MONGODB_URI contains a password.
+ */
+export function loadConfig(env = process.env) {
+  const result = EnvSchema.safeParse(env);
+
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `  ${issue.path.join('.')}: ${issue.message}`)
+      .join('\n');
+    throw new Error(`Invalid environment variables:\n${problems}`);
+  }
+
+  const { NODE_ENV, PORT, MONGODB_URI } = result.data;
+
+  return Object.freeze({
+    nodeEnv: NODE_ENV,
+    port: PORT,
+    mongodbUri: MONGODB_URI,
+  });
+}

@@ -6,12 +6,13 @@ FX forecasts that are evaluated honestly against a random-walk baseline.
 ## Status
 
 This project is being rebuilt from scratch and is at **Phase 1 (server
-skeleton)**. The Express server runs and exposes one route, `GET /health`.
-There is no database, client or ML service yet.
+skeleton)**. The Express server connects to MongoDB and exposes one route,
+`GET /health`. There is no client or ML service yet.
 
 ## Planned stack
 
-So far only the Node.js and Express part of the server is built; everything else is planned.
+Built so far: the Node.js and Express server, connected to MongoDB with
+Mongoose. Everything else is planned.
 
 - **Client:** Angular, TypeScript, RxJS, lightweight-charts, D3
 - **Server:** Node.js, Express, MongoDB with Mongoose, WebSockets
@@ -25,16 +26,37 @@ So far only the Node.js and Express part of the server is built; everything else
 | `client/` | Angular frontend (planned, empty) |
 | `server/` | Express server with a `GET /health` route |
 | `ml/` | FastAPI service for models and backtests (planned, empty) |
-| `.env.example` | Names of the environment variables the server will need |
+| `.env.example` | The environment variables the server needs, with placeholder values |
+| `.github/workflows/ci.yml` | Lint, format check and tests on every pull request |
 
 ## Getting started
+
+You need Node.js 22.12 or later and a MongoDB database. The free tier of
+[MongoDB Atlas](https://www.mongodb.com/atlas) is enough for development.
 
 ```bash
 git clone https://github.com/MaosterM/financial-datascience-dashboard.git
 cd financial-datascience-dashboard
+cp .env.example .env
 ```
 
-Install the server's dependencies and start it in watch mode:
+### Set up the database
+
+1. Create a free Atlas account and a **Free** cluster.
+2. Under **Database Access**, add a database user with a password.
+3. Under **Network Access**, add your current IP address.
+4. Under **Connect → Drivers**, copy the connection string.
+5. In `.env`, set `MONGODB_URI` to that string. Replace `<db_password>`
+   with the user's password, and add the database name `market-analyzer`
+   before the `?`:
+
+   ```text
+   mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/market-analyzer?retryWrites=true&w=majority
+   ```
+
+`.env` holds your password. It is ignored by git: never commit it.
+
+### Run the server
 
 ```bash
 cd server
@@ -42,23 +64,20 @@ npm install
 npm run dev
 ```
 
-The server listens on port 3000. Check it from a second terminal:
+The server reads `../.env`, connects to MongoDB, then listens on port 3000.
+Check it from a second terminal:
 
 ```bash
 curl http://localhost:3000/health
 ```
 
+It returns `200` with `"database":"connected"`. If the database connection
+drops, it returns `503` with `"status":"degraded"`.
+
 In Windows PowerShell, use `curl.exe` instead. There, `curl` is an alias
 for `Invoke-WebRequest` and shows a security prompt.
 
-To use another port, set `PORT` for that one command (Bash syntax):
-
-```bash
-PORT=4000 npm run dev
-```
-
-The server does not read `.env` yet. `.env.example` lists the variables it
-will need once the database is added. Never commit a real `.env`.
+To use another port, change `PORT` in `.env`.
 
 ## Development
 
@@ -67,15 +86,20 @@ Run these from `server/`:
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the server in watch mode |
+| `npm start` | Start the server without watch mode |
 | `npm run format` | Rewrite files in Prettier's style |
 | `npm run format:check` | Report off-style files without changing them |
 | `npm run lint` | Report likely mistakes, such as unused variables |
 | `npm test` | Run the automated tests (Jest and Supertest) |
 
 Tests live in `server/test/`. They import the Express app directly and send
-it requests in memory, so no server needs to be running. Jest prints an
-`ExperimentalWarning` about VM Modules on every run: that is Node's support
-for ES modules in Jest, and it is expected.
+it requests in memory, so no server needs to be running. Database tests
+start a temporary MongoDB with `mongodb-memory-server`, so they need no
+Atlas account. `npm install` downloads that MongoDB binary once.
+
+Jest prints an `ExperimentalWarning` about VM Modules on every run: that is
+Node's support for ES modules in Jest, and it is expected.
+
 ## Disclaimer
 
 Forecasts in this project are learning tools. They are not financial
