@@ -31,8 +31,6 @@ Mongoose. Everything else is planned.
 | `ml/` | FastAPI service for models and backtests (planned, empty) |
 | `.env.example` | The environment variables the server needs, with placeholder values |
 | `.github/workflows/ci.yml` | Lint, format check and tests on every pull request |
-| `.env.example` | The environment variables the server needs, with placeholder values |
-| `.github/workflows/ci.yml` | Lint, format check and tests on every pull request |
 | `docs/adr/` | [Decision records](docs/adr/README.md): why the project is built the way it is |
 
 ## Getting started
