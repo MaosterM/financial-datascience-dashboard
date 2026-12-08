@@ -1,13 +1,16 @@
 # Financial Data Science Dashboard
 
+[![CI](https://github.com/MaosterM/financial-datascience-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/MaosterM/financial-datascience-dashboard/actions/workflows/ci.yml)
+
 A full-stack market analyzer for stocks, FX and crypto, with probabilistic
 FX forecasts that are evaluated honestly against a random-walk baseline.
 
 ## Status
 
-This project is being rebuilt from scratch and is at **Phase 1 (server
-skeleton)**. The Express server connects to MongoDB and exposes one route,
-`GET /health`. There is no client or ML service yet.
+This project is being rebuilt from scratch. **Phase 1 (server skeleton) is
+complete**: the Express server connects to MongoDB and exposes one route,
+`GET /health`, with automated tests that run on every pull request. There is
+no client or ML service yet. Next is Phase 2: accounts, login and security.
 
 ## Planned stack
 
@@ -28,6 +31,9 @@ Mongoose. Everything else is planned.
 | `ml/` | FastAPI service for models and backtests (planned, empty) |
 | `.env.example` | The environment variables the server needs, with placeholder values |
 | `.github/workflows/ci.yml` | Lint, format check and tests on every pull request |
+| `.env.example` | The environment variables the server needs, with placeholder values |
+| `.github/workflows/ci.yml` | Lint, format check and tests on every pull request |
+| `docs/adr/` | [Decision records](docs/adr/README.md): why the project is built the way it is |
 
 ## Getting started
 
