@@ -70,7 +70,12 @@ Run these from `server/`:
 | `npm run format` | Rewrite files in Prettier's style |
 | `npm run format:check` | Report off-style files without changing them |
 | `npm run lint` | Report likely mistakes, such as unused variables |
+| `npm test` | Run the automated tests (Jest and Supertest) |
 
+Tests live in `server/test/`. They import the Express app directly and send
+it requests in memory, so no server needs to be running. Jest prints an
+`ExperimentalWarning` about VM Modules on every run: that is Node's support
+for ES modules in Jest, and it is expected.
 ## Disclaimer
 
 Forecasts in this project are learning tools. They are not financial
