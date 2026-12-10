@@ -1,0 +1,11 @@
+# Architecture decision records
+
+Each file here records one decision that shapes the project: the situation,
+what we chose, the options we turned down, and what the choice costs us.
+A decision record is never edited to change its meaning. If a decision is
+reversed, a new record replaces it and the old one is marked as superseded.
+
+| Number | Decision | Status |
+|---|---|---|
+| [0001](0001-jest-for-server-tests.md) | Jest and Supertest for server tests | Accepted |
+| [0002](0002-atlas-and-memory-server.md) | MongoDB Atlas for development, mongodb-memory-server for tests | Accepted |
