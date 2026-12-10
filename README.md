@@ -100,6 +100,22 @@ Atlas account. `npm install` downloads that MongoDB binary once.
 Jest prints an `ExperimentalWarning` about VM Modules on every run: that is
 Node's support for ES modules in Jest, and it is expected.
 
+### Logs and errors
+
+The server logs with [pino](https://getpino.io): readable lines in
+development, one JSON object per line otherwise. Set `LOG_LEVEL` in `.env` to
+see more (`debug`) or less (`warn`). Cookie and authorization headers are
+always replaced with `[redacted]`.
+
+Every response has an `X-Request-Id` header. Errors use one shape:
+
+```json
+{ "error": { "code": "not_found", "message": "Route not found", "requestId": "…" } }
+```
+
+Unexpected errors return `500` with a generic message; the full error is only
+in the server log, under the same request id.
+
 ## Disclaimer
 
 Forecasts in this project are learning tools. They are not financial
