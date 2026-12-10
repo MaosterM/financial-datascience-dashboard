@@ -1,7 +1,9 @@
 import request from 'supertest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import app from '../src/app.js';
+import { buildApp } from './helpers.js';
 import { connectDb, disconnectDb } from '../src/db.js';
+
+const app = buildApp();
 
 describe('GET /health without a database connection', () => {
   it('responds 503 with status degraded', async () => {
