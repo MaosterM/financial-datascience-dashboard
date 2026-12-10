@@ -10,6 +10,9 @@ const EnvSchema = z.object({
     .regex(/^mongodb(\+srv)?:\/\//, {
       error: 'must start with mongodb:// or mongodb+srv://',
     }),
+  LOG_LEVEL: z
+    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+    .default('info'),
 });
 
 /**
@@ -27,11 +30,12 @@ export function loadConfig(env = process.env) {
     throw new Error(`Invalid environment variables:\n${problems}`);
   }
 
-  const { NODE_ENV, PORT, MONGODB_URI } = result.data;
+  const { NODE_ENV, PORT, MONGODB_URI, LOG_LEVEL } = result.data;
 
   return Object.freeze({
     nodeEnv: NODE_ENV,
     port: PORT,
     mongodbUri: MONGODB_URI,
+    logLevel: LOG_LEVEL,
   });
 }

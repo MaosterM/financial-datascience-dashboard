@@ -1,6 +1,7 @@
-import app from './app.js';
+import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { connectDb, disconnectDb } from './db.js';
+import { createLogger } from './logger.js';
 
 let config;
 try {
@@ -11,20 +12,24 @@ try {
   process.exit(1);
 }
 
+const logger = createLogger(config);
+
 try {
   await connectDb(config.mongodbUri);
-  console.log('Connected to MongoDB');
+  logger.info('Connected to MongoDB');
 } catch (error) {
-  console.error(`Could not connect to MongoDB: ${error.message}`);
+  logger.fatal(`Could not connect to MongoDB: ${error.message}`);
   process.exit(1);
 }
 
+const app = createApp({ logger });
+
 const server = app.listen(config.port, () => {
-  console.log(`Server listening on http://localhost:${config.port}`);
+  logger.info(`Server listening on http://localhost:${config.port}`);
 });
 
 function shutdown(signal) {
-  console.log(`${signal} received, shutting down`);
+  logger.info(`${signal} received, shutting down`);
   server.close(async () => {
     await disconnectDb();
     process.exit(0);

@@ -9,20 +9,29 @@ describe('loadConfig', () => {
       NODE_ENV: 'production',
       PORT: '8080',
       MONGODB_URI: ATLAS_URI,
+      LOG_LEVEL: 'warn',
     });
 
     expect(config).toEqual({
       nodeEnv: 'production',
       port: 8080,
       mongodbUri: ATLAS_URI,
+      logLevel: 'warn',
     });
   });
 
-  it('defaults NODE_ENV to development and PORT to 3000', () => {
+  it('defaults NODE_ENV to development, PORT to 3000 and LOG_LEVEL to info', () => {
     const config = loadConfig({ MONGODB_URI: 'mongodb://localhost:27017/x' });
 
     expect(config.nodeEnv).toBe('development');
     expect(config.port).toBe(3000);
+    expect(config.logLevel).toBe('info');
+  });
+
+  it('rejects an unknown LOG_LEVEL', () => {
+    expect(() =>
+      loadConfig({ LOG_LEVEL: 'loud', MONGODB_URI: ATLAS_URI }),
+    ).toThrow(/LOG_LEVEL/);
   });
 
   it('rejects a missing MONGODB_URI', () => {

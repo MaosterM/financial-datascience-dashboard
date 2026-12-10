@@ -1,19 +1,23 @@
 import express from 'express';
-import { isDbConnected } from './db.js';
+import { requestLogger } from './logger.js';
+import { errorHandler, notFound } from './middleware/errors.js';
+import { healthRouter } from './routes/health.js';
 
-const app = express();
+/**
+ * Build the Express app. It does not listen on a port, so tests can send it
+ * requests in memory. Order matters: middleware runs top to bottom, and the
+ * two error handlers must come after every route.
+ */
+export function createApp({ logger }) {
+  const app = express();
 
-app.use(express.json());
+  app.use(requestLogger(logger));
+  app.use(express.json());
 
-app.get('/health', (req, res) => {
-  const database = isDbConnected() ? 'connected' : 'disconnected';
-  const healthy = database === 'connected';
+  app.use(healthRouter);
 
-  res.status(healthy ? 200 : 503).json({
-    status: healthy ? 'ok' : 'degraded',
-    uptime: process.uptime(),
-    database,
-  });
-});
+  app.use(notFound);
+  app.use(errorHandler);
 
-export default app;
+  return app;
+}
