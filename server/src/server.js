@@ -22,7 +22,7 @@ try {
   process.exit(1);
 }
 
-const app = createApp({ logger });
+const app = createApp({ config, logger });
 
 const server = app.listen(config.port, () => {
   logger.info(`Server listening on http://localhost:${config.port}`);
