@@ -7,10 +7,11 @@ FX forecasts that are evaluated honestly against a random-walk baseline.
 
 ## Status
 
-This project is being rebuilt from scratch. **Phase 1 (server skeleton) is
-complete**: the Express server connects to MongoDB and exposes one route,
-`GET /health`, with automated tests that run on every pull request. There is
-no client or ML service yet. Next is Phase 2: accounts, login and security.
+This project is being rebuilt from scratch. Phase 1 (server skeleton) is
+complete: the Express server connects to MongoDB and exposes one route,
+`GET /health`, with automated tests that run on every pull request.
+**Phase 2 (accounts, login and security) is in progress.** There is no client
+or ML service yet.
 
 ## Planned stack
 
@@ -119,6 +120,19 @@ Every response has an `X-Request-Id` header. Errors use one shape:
 
 Unexpected errors return `500` with a generic message; the full error is only
 in the server log, under the same request id.
+
+### Security
+
+- **Headers:** [helmet](https://helmet.js.org) sets them on every
+  response, including errors.
+- **One client:** in a browser, only the site at `CLIENT_ORIGIN` can read
+  responses (CORS) or send requests that change something. Other websites get
+  `403 origin_not_allowed`. Tools such as curl send no `Origin` header and
+  are not affected.
+- **Rate limit:** 300 requests a minute per IP address, then `429` with a
+  `Retry-After` header. `/health` is not limited. The counts are kept in
+  memory and use the address that connects, so they assume one server process
+  without a proxy in front of it.
 
 ## Disclaimer
 
