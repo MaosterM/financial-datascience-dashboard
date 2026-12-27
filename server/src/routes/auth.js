@@ -1,9 +1,12 @@
 import argon2 from 'argon2';
 import { Router } from 'express';
 import { z } from 'zod';
+import { ACCESS_TOKEN_SECONDS, signAccessToken } from '../auth/access-token.js';
 import { Email, Password } from '../auth/fields.js';
+import { findUserWithPassword } from '../auth/passwords.js';
 import { AppError } from '../errors.js';
-import { signUpLimiter } from '../middleware/rate-limit.js';
+import { notLoggedIn, requireAuth } from '../middleware/auth.js';
+import { passwordLimiter, signUpLimiter } from '../middleware/rate-limit.js';
 import { validateBody } from '../middleware/validate.js';
 import { User } from '../models/user.js';
 
@@ -17,9 +20,23 @@ const RegisterBody = z.object({
   }),
 });
 
+const LoginBody = z.object({ email: Email, password: Password });
+
 /** Built per app, because every app needs its own rate-limit counts. */
-export function createAuthRouter() {
+export function createAuthRouter(config) {
   const router = Router();
+
+  const cookieOptions = {
+    httpOnly: true, // scripts cannot read it, so an XSS bug cannot steal it
+    sameSite: 'strict', // not sent with requests that other websites start
+    secure: config.nodeEnv === 'production', // HTTPS only
+  };
+
+  // These responses are personal, so no browser or proxy may keep a copy.
+  router.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
 
   router.post(
     '/register',
@@ -42,6 +59,42 @@ export function createAuthRouter() {
       }
     },
   );
+
+  router.post(
+    '/login',
+    passwordLimiter(),
+    validateBody(LoginBody),
+    async (req, res) => {
+      const { email, password } = req.body;
+      const user = await findUserWithPassword({ email }, password);
+      if (!user) {
+        // Do not say which of the two is wrong.
+        throw new AppError(
+          401,
+          'wrong_credentials',
+          'Email or password is incorrect',
+        );
+      }
+
+      res.cookie('access_token', await signAccessToken(user, config), {
+        ...cookieOptions,
+        maxAge: ACCESS_TOKEN_SECONDS * 1000,
+      });
+      res.json({ user });
+    },
+  );
+
+  router.get('/me', requireAuth(config), async (req, res) => {
+    const user = await User.findById(req.user.id);
+    if (!user) throw notLoggedIn();
+
+    res.json({ user });
+  });
+
+  router.post('/logout', (req, res) => {
+    res.clearCookie('access_token', cookieOptions);
+    res.sendStatus(204);
+  });
 
   return router;
 }

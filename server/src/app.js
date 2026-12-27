@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -35,8 +36,9 @@ export function createApp({ config, logger }) {
   app.use(generalLimiter());
   app.use(rejectForeignOrigins(config.clientOrigin));
   app.use(express.json());
+  app.use(cookieParser());
 
-  app.use('/auth', createAuthRouter());
+  app.use('/auth', createAuthRouter(config));
 
   app.use(notFound);
   app.use(errorHandler);
