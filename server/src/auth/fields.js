@@ -12,3 +12,9 @@ export const Password = z
   .string({ error: 'Enter a password' })
   .normalize('NFC')
   .max(128, { error: 'Use at most 128 characters' });
+
+/** A two-factor or recovery code, however the user spaced it. */
+export const Code = z
+  .string({ error: 'Enter a code' })
+  .max(40, { error: 'Enter a code' })
+  .transform((code) => code.replace(/[\s-]/g, '').toUpperCase());

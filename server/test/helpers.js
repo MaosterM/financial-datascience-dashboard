@@ -23,6 +23,7 @@ export const testConfig = loadConfig({
   NODE_ENV: 'test',
   MONGODB_URI: 'mongodb://not-used-by-the-app',
   JWT_SECRET: 'only-for-tests-and-long-enough-to-pass',
+  TWO_FACTOR_KEY: '0123456789abcdef'.repeat(4),
 });
 
 /** A new app has new rate-limit counts, so build one per test that needs it. */
@@ -58,4 +59,13 @@ export function useTestDb() {
   );
 
   afterAll(() => disconnectDb());
+}
+
+/** Read a two-factor secret the way an authenticator app does. */
+export function fromBase32(text) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = [...text]
+    .map((char) => alphabet.indexOf(char).toString(2).padStart(5, '0'))
+    .join('');
+  return Buffer.from(bits.match(/.{8}/g).map((byte) => parseInt(byte, 2)));
 }

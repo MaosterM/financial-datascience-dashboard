@@ -28,6 +28,7 @@ describe('POST /auth/register', () => {
         id: expect.any(String),
         email: 'alice@example.com',
         role: 'user',
+        twoFactorEnabled: false,
         createdAt: expect.any(String),
       },
     });

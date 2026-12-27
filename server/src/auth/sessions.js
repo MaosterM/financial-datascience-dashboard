@@ -76,3 +76,11 @@ export async function refreshSession(token, log) {
 export async function endSession(token) {
   await Session.deleteOne({ _id: parse(token).id });
 }
+
+/** End all sessions of a user except the one this refresh token belongs to. */
+export async function endOtherSessions(userId, token) {
+  await Session.deleteMany({
+    user: userId,
+    _id: trusted({ $ne: parse(token).id }),
+  });
+}
