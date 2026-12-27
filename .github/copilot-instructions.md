@@ -8,12 +8,13 @@ project. Forecasts are learning tools, not trading signals.
 ## Stack
 
 - **Server:** Node.js, Express 5, plain JavaScript with ES modules
-- **Database:** MongoDB with Mongoose (planned)
-- **Client:** Angular with standalone components, TypeScript, RxJS (planned)
+- **Database:** MongoDB with Mongoose
+- **Client:** Angular 22 with standalone components, signals, TypeScript and
+  Vitest; plain CSS
 - **ML service:** Python 3.11, FastAPI, pandas, scikit-learn (planned)
 
-Only the Express server exists so far. Do not suggest React, MySQL,
-CommonJS `require`, or nodemon.
+The ML service does not exist yet. Do not suggest React, NgModules, zone.js,
+MySQL, CommonJS `require`, or nodemon.
 
 ## How to help me
 
