@@ -8,10 +8,10 @@ FX forecasts that are evaluated honestly against a random-walk baseline.
 ## Status
 
 This project is being rebuilt from scratch. Phase 1 (server skeleton) is
-complete: the Express server connects to MongoDB and exposes one route,
-`GET /health`, with automated tests that run on every pull request.
-**Phase 2 (accounts, login and security) is in progress.** There is no client
-or ML service yet.
+complete: the Express server connects to MongoDB, with automated tests that
+run on every pull request. **Phase 2 (accounts, login and security) is in
+progress:** people can create an account but not log in yet. There is no
+client or ML service yet.
 
 ## Planned stack
 
@@ -28,7 +28,7 @@ Mongoose. Everything else is planned.
 | Path | Purpose |
 |---|---|
 | `client/` | Angular frontend (planned, empty) |
-| `server/` | Express server with a `GET /health` route |
+| `server/` | Express server: health check and accounts |
 | `ml/` | FastAPI service for models and backtests (planned, empty) |
 | `.env.example` | The environment variables the server needs, with placeholder values |
 | `.github/workflows/ci.yml` | Lint, format check and tests on every pull request |
@@ -84,6 +84,15 @@ for `Invoke-WebRequest` and shows a security prompt.
 
 To use another port, change `PORT` in `.env`.
 
+## API
+
+Requests and responses are JSON.
+
+| Route | What it does |
+|---|---|
+| `GET /health` | Report whether the server and its database are up |
+| `POST /auth/register` | Create an account from an `email` and a `password` of 15 to 128 characters |
+
 ## Development
 
 Run these from `server/`:
@@ -129,10 +138,13 @@ in the server log, under the same request id.
   responses (CORS) or send requests that change something. Other websites get
   `403 origin_not_allowed`. Tools such as curl send no `Origin` header and
   are not affected.
-- **Rate limit:** 300 requests a minute per IP address, then `429` with a
-  `Retry-After` header. `/health` is not limited. The counts are kept in
-  memory and use the address that connects, so they assume one server process
-  without a proxy in front of it.
+- **Passwords:** stored as Argon2id hashes
+  ([why](docs/adr/0003-argon2id-for-passwords.md)).
+- **Rate limits:** 300 requests a minute per IP address, and 10 sign-ups per
+  15 minutes. After that the answer is `429` with a `Retry-After` header.
+  `/health` is not limited. The counts are kept in memory and use the address
+  that connects, so they assume one server process without a proxy in front of
+  it.
 
 ## Disclaimer
 

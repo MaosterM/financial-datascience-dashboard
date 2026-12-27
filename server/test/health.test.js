@@ -1,7 +1,5 @@
 import request from 'supertest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import { buildApp } from './helpers.js';
-import { connectDb, disconnectDb } from '../src/db.js';
+import { buildApp, useTestDb } from './helpers.js';
 
 const app = buildApp();
 
@@ -16,17 +14,7 @@ describe('GET /health without a database connection', () => {
 });
 
 describe('GET /health with a database connection', () => {
-  let mongo;
-
-  beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
-    await connectDb(mongo.getUri());
-  }, 60_000);
-
-  afterAll(async () => {
-    await disconnectDb();
-    await mongo.stop();
-  });
+  useTestDb();
 
   it('responds 200 with JSON', async () => {
     const res = await request(app).get('/health');

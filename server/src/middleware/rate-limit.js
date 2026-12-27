@@ -25,3 +25,8 @@ function limiter(options) {
 export function generalLimiter() {
   return limiter({ windowMs: 60 * 1000, limit: 300 });
 }
+
+/** Hashing a password is slow on purpose, so new accounts are rationed. */
+export function signUpLimiter() {
+  return limiter({ windowMs: 15 * 60 * 1000, limit: 10 });
+}
