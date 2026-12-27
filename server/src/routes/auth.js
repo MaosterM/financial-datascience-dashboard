@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { ACCESS_TOKEN_SECONDS, signAccessToken } from '../auth/access-token.js';
 import { Email, Password } from '../auth/fields.js';
 import { findUserWithPassword } from '../auth/passwords.js';
+import { endSession, refreshSession, startSession } from '../auth/sessions.js';
 import { AppError } from '../errors.js';
 import { notLoggedIn, requireAuth } from '../middleware/auth.js';
 import { passwordLimiter, signUpLimiter } from '../middleware/rate-limit.js';
@@ -31,6 +32,26 @@ export function createAuthRouter(config) {
     sameSite: 'strict', // not sent with requests that other websites start
     secure: config.nodeEnv === 'production', // HTTPS only
   };
+
+  /** Set the cookies of a login. An access token always, a refresh token if new. */
+  async function setLoginCookies(res, user, { token, expiresAt }) {
+    res.cookie('access_token', await signAccessToken(user, config), {
+      ...cookieOptions,
+      maxAge: ACCESS_TOKEN_SECONDS * 1000,
+    });
+    if (token) {
+      res.cookie('refresh_token', token, {
+        ...cookieOptions,
+        path: '/auth', // the only routes that need it
+        expires: expiresAt,
+      });
+    }
+  }
+
+  function clearLoginCookies(res) {
+    res.clearCookie('access_token', cookieOptions);
+    res.clearCookie('refresh_token', { ...cookieOptions, path: '/auth' });
+  }
 
   // These responses are personal, so no browser or proxy may keep a copy.
   router.use((req, res, next) => {
@@ -76,13 +97,23 @@ export function createAuthRouter(config) {
         );
       }
 
-      res.cookie('access_token', await signAccessToken(user, config), {
-        ...cookieOptions,
-        maxAge: ACCESS_TOKEN_SECONDS * 1000,
-      });
+      await endSession(req.cookies.refresh_token);
+      await setLoginCookies(res, user, await startSession(user));
       res.json({ user });
     },
   );
+
+  router.post('/refresh', async (req, res) => {
+    const session = await refreshSession(req.cookies.refresh_token, req.log);
+    const user = session && (await User.findById(session.user));
+    if (!user) {
+      clearLoginCookies(res);
+      throw notLoggedIn();
+    }
+
+    await setLoginCookies(res, user, session);
+    res.json({ user });
+  });
 
   router.get('/me', requireAuth(config), async (req, res) => {
     const user = await User.findById(req.user.id);
@@ -91,8 +122,9 @@ export function createAuthRouter(config) {
     res.json({ user });
   });
 
-  router.post('/logout', (req, res) => {
-    res.clearCookie('access_token', cookieOptions);
+  router.post('/logout', async (req, res) => {
+    await endSession(req.cookies.refresh_token);
+    clearLoginCookies(res);
     res.sendStatus(204);
   });
 

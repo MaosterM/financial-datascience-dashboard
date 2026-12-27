@@ -1,7 +1,7 @@
 import { SignJWT } from 'jose';
 import request from 'supertest';
 import { User } from '../src/models/user.js';
-import { buildApp, testConfig, useTestDb } from './helpers.js';
+import { buildApp, cookiesFrom, testConfig, useTestDb } from './helpers.js';
 
 const alice = {
   email: 'alice@example.com',
@@ -127,7 +127,7 @@ describe('GET /auth/me', () => {
 
   it('answers 401 for forged, altered and expired tokens', async () => {
     const { id } = await User.findOne({ email: alice.email });
-    const [real] = cookiesOf(await logIn())[0].split(';');
+    const { access_token: real } = cookiesFrom(await logIn());
     const encode = (value) =>
       Buffer.from(JSON.stringify(value)).toString('base64url');
 

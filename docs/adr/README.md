@@ -10,3 +10,4 @@ reversed, a new record replaces it and the old one is marked as superseded.
 | [0001](0001-jest-for-server-tests.md) | Jest and Supertest for server tests | Accepted |
 | [0002](0002-atlas-and-memory-server.md) | MongoDB Atlas for development, mongodb-memory-server for tests | Accepted |
 | [0003](0003-argon2id-for-passwords.md) | Argon2id for passwords | Accepted |
+| [0004](0004-cookie-logins-with-refresh-tokens.md) | Cookie logins with a short JWT and a rotating refresh token | Accepted |

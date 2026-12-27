@@ -10,8 +10,8 @@ FX forecasts that are evaluated honestly against a random-walk baseline.
 This project is being rebuilt from scratch. Phase 1 (server skeleton) is
 complete: the Express server connects to MongoDB, with automated tests that
 run on every pull request. **Phase 2 (accounts, login and security) is in
-progress:** people can create an account and log in for 15 minutes at a time.
-There is no client or ML service yet.
+progress:** people can create an account, log in and stay logged in. There is
+no client or ML service yet.
 
 ## Planned stack
 
@@ -100,8 +100,9 @@ Requests and responses are JSON.
 |---|---|
 | `GET /health` | Report whether the server and its database are up |
 | `POST /auth/register` | Create an account from an `email` and a `password` of 15 to 128 characters |
-| `POST /auth/login` | Log in with `email` and `password`; sets a cookie that lasts 15 minutes |
-| `POST /auth/logout` | Log out by removing the cookie |
+| `POST /auth/login` | Log in with `email` and `password`; sets the login cookies |
+| `POST /auth/refresh` | Get new login cookies; call it when another route answers `401 not_logged_in` |
+| `POST /auth/logout` | Log out: end the session and remove the cookies |
 | `GET /auth/me` | The logged-in user, or `401 not_logged_in` |
 
 Every account has a role, `user` or `admin`. No route needs `admin` yet, and
@@ -154,8 +155,10 @@ in the server log, under the same request id.
   are not affected.
 - **Passwords:** stored as Argon2id hashes
   ([why](docs/adr/0003-argon2id-for-passwords.md)).
-- **Logins:** scripts cannot read the login cookie, and browsers do not send
-  it with requests that other websites start. In production it needs HTTPS.
+- **Logins:** scripts cannot read the login cookies, and browsers do not send
+  them with requests that other websites start. A login lasts up to 30 days
+  and ends early if a used refresh token comes back
+  ([why](docs/adr/0004-cookie-logins-with-refresh-tokens.md)).
 - **Rate limits:** 300 requests a minute per IP address, 10 sign-ups per 15
   minutes and 10 failed logins per 15 minutes. After that the answer is `429`
   with a `Retry-After` header. `/health` is not limited. The counts are kept
