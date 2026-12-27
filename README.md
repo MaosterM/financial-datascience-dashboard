@@ -7,18 +7,18 @@ FX forecasts that are evaluated honestly against a random-walk baseline.
 
 ## Status
 
-This project is being rebuilt from scratch. **Phase 2 (accounts, login and
-security) is complete:** on top of the server skeleton from Phase 1, people
-can create an account, log in, stay logged in and turn on two-factor login.
-Automated tests run on every pull request.
+This project is being rebuilt from scratch. Phases 1 and 2 are complete: the
+server lets people create an account, log in, stay logged in and turn on
+two-factor login. **Phase 3 (the Angular client) is in progress:** so far the
+client only shows its name. Automated tests run on every pull request.
 
-Changing or resetting a password is not possible yet. There is no client or
-ML service either. Next is Phase 3: the Angular client.
+Changing or resetting a password is not possible yet, and there is no ML
+service.
 
 ## Planned stack
 
 Built so far: the Node.js and Express server, connected to MongoDB with
-Mongoose. Everything else is planned.
+Mongoose, and the start of the Angular client. Everything else is planned.
 
 - **Client:** Angular, TypeScript, RxJS, lightweight-charts, D3
 - **Server:** Node.js, Express, MongoDB with Mongoose, WebSockets
@@ -29,16 +29,16 @@ Mongoose. Everything else is planned.
 
 | Path | Purpose |
 |---|---|
-| `client/` | Angular frontend (planned, empty) |
+| `client/` | Angular client: one page with the name of the app |
 | `server/` | Express server: health check and accounts |
 | `ml/` | FastAPI service for models and backtests (planned, empty) |
 | `.env.example` | The environment variables the server needs, with placeholder values |
-| `.github/workflows/ci.yml` | Lint, format check and tests on every pull request |
+| `.github/workflows/ci.yml` | Lint, format check and tests for the client and the server on every pull request |
 | `docs/adr/` | [Decision records](docs/adr/README.md): why the project is built the way it is |
 
 ## Getting started
 
-You need Node.js 22.12 or later and a MongoDB database. The free tier of
+You need Node.js 24.15 or later and a MongoDB database. The free tier of
 [MongoDB Atlas](https://www.mongodb.com/atlas) is enough for development.
 
 ```bash
@@ -98,6 +98,19 @@ for `Invoke-WebRequest` and shows a security prompt.
 
 To use another port, change `PORT` in `.env`.
 
+### Run the client
+
+In another terminal:
+
+```bash
+cd client
+npm install
+npm start
+```
+
+Open <http://localhost:4200>. The page reloads by itself when a file changes.
+The client does not talk to the server yet.
+
 ## API
 
 Requests and responses are JSON.
@@ -124,24 +137,37 @@ the API cannot change a role: edit it in the database.
 
 ## Development
 
-Run these from `server/`:
+The server and the client are separate npm projects. These commands work in
+both `server/` and `client/`:
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start the server in watch mode |
-| `npm start` | Start the server without watch mode |
 | `npm run format` | Rewrite files in Prettier's style |
 | `npm run format:check` | Report off-style files without changing them |
 | `npm run lint` | Report likely mistakes, such as unused variables |
-| `npm test` | Run the automated tests (Jest and Supertest) |
+| `npm test` | Run the automated tests once |
 
-Tests live in `server/test/`. They import the Express app directly and send
-it requests in memory, so no server needs to be running. Database tests
-start a temporary MongoDB with `mongodb-memory-server`, so they need no
-Atlas account. `npm install` downloads that MongoDB binary once.
+### Server
+
+`npm run dev` starts the server in watch mode, `npm start` without it.
+
+Tests live in `server/test/` and run with Jest and Supertest. They import the
+Express app directly and send it requests in memory, so no server needs to be
+running. Database tests start a temporary MongoDB with
+`mongodb-memory-server`, so they need no Atlas account. `npm install`
+downloads that MongoDB binary once.
 
 Jest prints an `ExperimentalWarning` about VM Modules on every run: that is
 Node's support for ES modules in Jest, and it is expected.
+
+### Client
+
+`npm start` starts Angular's development server, and `npm run build` writes
+the finished site to `client/dist/`.
+
+Tests sit next to the code they test, in files that end in `.spec.ts`. They
+run with [Vitest](https://vitest.dev) in Node, on a simulated page (jsdom).
+`npx ng test` keeps running and repeats them after every change.
 
 ### Logs and errors
 
