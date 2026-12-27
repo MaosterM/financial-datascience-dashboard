@@ -10,6 +10,7 @@ describe('loadConfig', () => {
       PORT: '8080',
       MONGODB_URI: ATLAS_URI,
       LOG_LEVEL: 'warn',
+      CLIENT_ORIGIN: 'https://app.example.com',
     });
 
     expect(config).toEqual({
@@ -17,6 +18,7 @@ describe('loadConfig', () => {
       port: 8080,
       mongodbUri: ATLAS_URI,
       logLevel: 'warn',
+      clientOrigin: 'https://app.example.com',
     });
   });
 
@@ -43,6 +45,21 @@ describe('loadConfig', () => {
       /MONGODB_URI: must start with mongodb:\/\/ or mongodb\+srv:\/\//,
     );
   });
+
+  it("defaults CLIENT_ORIGIN to Angular's development server", () => {
+    const config = loadConfig({ MONGODB_URI: ATLAS_URI });
+
+    expect(config.clientOrigin).toBe('http://localhost:4200');
+  });
+
+  it.each(['https://app.example.com/', 'app.example.com', '*'])(
+    'rejects %s as CLIENT_ORIGIN, because no browser sends that',
+    (origin) => {
+      expect(() =>
+        loadConfig({ CLIENT_ORIGIN: origin, MONGODB_URI: ATLAS_URI }),
+      ).toThrow(/CLIENT_ORIGIN: must be an origin/);
+    },
+  );
 
   it('rejects a PORT outside 1 to 65535', () => {
     expect(() => loadConfig({ PORT: '70000', MONGODB_URI: ATLAS_URI })).toThrow(

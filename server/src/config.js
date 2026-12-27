@@ -13,6 +13,13 @@ const EnvSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
+  CLIENT_ORIGIN: z
+    .string()
+    .refine((value) => URL.canParse(value) && new URL(value).origin === value, {
+      error:
+        'must be an origin such as https://app.example.com, without a path or a trailing slash',
+    })
+    .default('http://localhost:4200'),
 });
 
 /**
@@ -30,12 +37,13 @@ export function loadConfig(env = process.env) {
     throw new Error(`Invalid environment variables:\n${problems}`);
   }
 
-  const { NODE_ENV, PORT, MONGODB_URI, LOG_LEVEL } = result.data;
+  const { NODE_ENV, PORT, MONGODB_URI, LOG_LEVEL, CLIENT_ORIGIN } = result.data;
 
   return Object.freeze({
     nodeEnv: NODE_ENV,
     port: PORT,
     mongodbUri: MONGODB_URI,
     logLevel: LOG_LEVEL,
+    clientOrigin: CLIENT_ORIGIN,
   });
 }
