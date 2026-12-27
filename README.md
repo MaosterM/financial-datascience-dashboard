@@ -7,11 +7,13 @@ FX forecasts that are evaluated honestly against a random-walk baseline.
 
 ## Status
 
-This project is being rebuilt from scratch. Phase 1 (server skeleton) is
-complete: the Express server connects to MongoDB, with automated tests that
-run on every pull request. **Phase 2 (accounts, login and security) is in
-progress:** people can create an account, log in and stay logged in. There is
-no client or ML service yet.
+This project is being rebuilt from scratch. **Phase 2 (accounts, login and
+security) is complete:** on top of the server skeleton from Phase 1, people
+can create an account, log in, stay logged in and turn on two-factor login.
+Automated tests run on every pull request.
+
+Changing or resetting a password is not possible yet. There is no client or
+ML service either. Next is Phase 3: the Angular client.
 
 ## Planned stack
 
@@ -59,13 +61,17 @@ cp .env.example .env
    mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/market-analyzer?retryWrites=true&w=majority
    ```
 
-### Set the login secret
+### Set the secrets
 
-`JWT_SECRET` signs the login cookies. Make a random one and put it in `.env`:
+Run this command twice, and put the results in `.env`:
 
 ```bash
 node -p "require('crypto').randomBytes(32).toString('hex')"
 ```
+
+- `JWT_SECRET` signs the login cookies.
+- `TWO_FACTOR_KEY` encrypts the two-factor secrets in the database. Keep a
+  copy: if it is lost, codes from authenticator apps stop working.
 
 `.env` holds your secrets. It is ignored by git: never commit it.
 
@@ -100,10 +106,18 @@ Requests and responses are JSON.
 |---|---|
 | `GET /health` | Report whether the server and its database are up |
 | `POST /auth/register` | Create an account from an `email` and a `password` of 15 to 128 characters |
-| `POST /auth/login` | Log in with `email` and `password`; sets the login cookies |
+| `POST /auth/login` | Log in with `email`, `password` and, with two-factor login, `code`; sets the login cookies |
 | `POST /auth/refresh` | Get new login cookies; call it when another route answers `401 not_logged_in` |
 | `POST /auth/logout` | Log out: end the session and remove the cookies |
 | `GET /auth/me` | The logged-in user, or `401 not_logged_in` |
+| `POST /auth/2fa/setup` | Get a secret for an authenticator app; needs the `password` |
+| `POST /auth/2fa/enable` | Turn on two-factor login with a first `code`; returns 10 recovery codes, once |
+| `POST /auth/2fa/disable` | Turn it off; needs the `password` and a `code` |
+
+A `401` from login means one of three things, told apart by `error.code`:
+`wrong_credentials`, `code_required` (ask for the two-factor code and send
+everything again) or `wrong_code`. A recovery code can take the place of a
+`code` at login and to turn two-factor login off.
 
 Every account has a role, `user` or `admin`. No route needs `admin` yet, and
 the API cannot change a role: edit it in the database.
@@ -159,11 +173,14 @@ in the server log, under the same request id.
   them with requests that other websites start. A login lasts up to 30 days
   and ends early if a used refresh token comes back
   ([why](docs/adr/0004-cookie-logins-with-refresh-tokens.md)).
-- **Rate limits:** 300 requests a minute per IP address, 10 sign-ups per 15
-  minutes and 10 failed logins per 15 minutes. After that the answer is `429`
-  with a `Retry-After` header. `/health` is not limited. The counts are kept
-  in memory and use the address that connects, so they assume one server
-  process without a proxy in front of it.
+- **Two-factor login:** optional, with codes from an authenticator app
+  ([why](docs/adr/0005-authenticator-app-codes.md)).
+- **Rate limits:** 300 requests a minute per IP address. In 15 minutes, 10
+  sign-ups and 10 wrong passwords per IP address, and 5 wrong two-factor
+  codes per account. After that the answer is `429` with a `Retry-After`
+  header. `/health` is not limited. The counts are kept in memory and use the
+  address that connects, so they assume one server process without a proxy in
+  front of it.
 
 ## Disclaimer
 
