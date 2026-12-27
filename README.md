@@ -10,8 +10,8 @@ FX forecasts that are evaluated honestly against a random-walk baseline.
 This project is being rebuilt from scratch. Phase 1 (server skeleton) is
 complete: the Express server connects to MongoDB, with automated tests that
 run on every pull request. **Phase 2 (accounts, login and security) is in
-progress:** people can create an account but not log in yet. There is no
-client or ML service yet.
+progress:** people can create an account and log in for 15 minutes at a time.
+There is no client or ML service yet.
 
 ## Planned stack
 
@@ -59,7 +59,15 @@ cp .env.example .env
    mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/market-analyzer?retryWrites=true&w=majority
    ```
 
-`.env` holds your password. It is ignored by git: never commit it.
+### Set the login secret
+
+`JWT_SECRET` signs the login cookies. Make a random one and put it in `.env`:
+
+```bash
+node -p "require('crypto').randomBytes(32).toString('hex')"
+```
+
+`.env` holds your secrets. It is ignored by git: never commit it.
 
 ### Run the server
 
@@ -92,6 +100,12 @@ Requests and responses are JSON.
 |---|---|
 | `GET /health` | Report whether the server and its database are up |
 | `POST /auth/register` | Create an account from an `email` and a `password` of 15 to 128 characters |
+| `POST /auth/login` | Log in with `email` and `password`; sets a cookie that lasts 15 minutes |
+| `POST /auth/logout` | Log out by removing the cookie |
+| `GET /auth/me` | The logged-in user, or `401 not_logged_in` |
+
+Every account has a role, `user` or `admin`. No route needs `admin` yet, and
+the API cannot change a role: edit it in the database.
 
 ## Development
 
@@ -140,11 +154,13 @@ in the server log, under the same request id.
   are not affected.
 - **Passwords:** stored as Argon2id hashes
   ([why](docs/adr/0003-argon2id-for-passwords.md)).
-- **Rate limits:** 300 requests a minute per IP address, and 10 sign-ups per
-  15 minutes. After that the answer is `429` with a `Retry-After` header.
-  `/health` is not limited. The counts are kept in memory and use the address
-  that connects, so they assume one server process without a proxy in front of
-  it.
+- **Logins:** scripts cannot read the login cookie, and browsers do not send
+  it with requests that other websites start. In production it needs HTTPS.
+- **Rate limits:** 300 requests a minute per IP address, 10 sign-ups per 15
+  minutes and 10 failed logins per 15 minutes. After that the answer is `429`
+  with a `Retry-After` header. `/health` is not limited. The counts are kept
+  in memory and use the address that connects, so they assume one server
+  process without a proxy in front of it.
 
 ## Disclaimer
 
