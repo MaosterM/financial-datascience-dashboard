@@ -10,6 +10,9 @@ const EnvSchema = z.object({
     .regex(/^mongodb(\+srv)?:\/\//, {
       error: 'must start with mongodb:// or mongodb+srv://',
     }),
+  JWT_SECRET: z.string({ error: 'is required' }).min(32, {
+    error: 'must be at least 32 random characters, see .env.example',
+  }),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
@@ -25,7 +28,7 @@ const EnvSchema = z.object({
 /**
  * Read settings from environment variables, once, at startup.
  * Throws a readable error listing every problem. Values are never
- * included in the error, because MONGODB_URI contains a password.
+ * included in the error, because some of them are secrets.
  */
 export function loadConfig(env = process.env) {
   const result = EnvSchema.safeParse(env);
@@ -37,12 +40,14 @@ export function loadConfig(env = process.env) {
     throw new Error(`Invalid environment variables:\n${problems}`);
   }
 
-  const { NODE_ENV, PORT, MONGODB_URI, LOG_LEVEL, CLIENT_ORIGIN } = result.data;
+  const { NODE_ENV, PORT, MONGODB_URI, JWT_SECRET, LOG_LEVEL, CLIENT_ORIGIN } =
+    result.data;
 
   return Object.freeze({
     nodeEnv: NODE_ENV,
     port: PORT,
     mongodbUri: MONGODB_URI,
+    jwtSecret: JWT_SECRET,
     logLevel: LOG_LEVEL,
     clientOrigin: CLIENT_ORIGIN,
   });

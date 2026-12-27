@@ -12,11 +12,15 @@ export const silentLogger = pino({ level: 'silent' });
 export const testConfig = loadConfig({
   NODE_ENV: 'test',
   MONGODB_URI: 'mongodb://not-used-by-the-app',
+  JWT_SECRET: 'only-for-tests-and-long-enough-to-pass',
 });
 
 /** A new app has new rate-limit counts, so build one per test that needs it. */
-export function buildApp() {
-  return createApp({ config: testConfig, logger: silentLogger });
+export function buildApp(settings) {
+  return createApp({
+    config: { ...testConfig, ...settings },
+    logger: silentLogger,
+  });
 }
 
 /** The address of a new, empty database. All tests share one MongoDB. */
