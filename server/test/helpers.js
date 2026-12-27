@@ -8,6 +8,16 @@ import { connectDb, disconnectDb } from '../src/db.js';
 /** A logger that writes nothing, so test output stays readable. */
 export const silentLogger = pino({ level: 'silent' });
 
+/** A logger that keeps each log line in memory so tests can read it. */
+export function memoryLogger() {
+  const lines = [];
+  const logger = pino(
+    { level: 'warn' },
+    { write: (line) => lines.push(JSON.parse(line)) },
+  );
+  return { logger, lines };
+}
+
 /** Test settings go through the same validation as the real ones. */
 export const testConfig = loadConfig({
   NODE_ENV: 'test',
@@ -16,11 +26,19 @@ export const testConfig = loadConfig({
 });
 
 /** A new app has new rate-limit counts, so build one per test that needs it. */
-export function buildApp(settings) {
-  return createApp({
-    config: { ...testConfig, ...settings },
-    logger: silentLogger,
-  });
+export function buildApp(settings, logger = silentLogger) {
+  return createApp({ config: { ...testConfig, ...settings }, logger });
+}
+
+/** The cookies a response sets, as { name: 'name=value' }. */
+export function cookiesFrom(res) {
+  const headers = res.headers['set-cookie'] ?? [];
+  return Object.fromEntries(
+    headers.map((header) => {
+      const [pair] = header.split(';');
+      return [pair.split('=')[0], pair];
+    }),
+  );
 }
 
 /** The address of a new, empty database. All tests share one MongoDB. */

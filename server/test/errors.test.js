@@ -1,20 +1,9 @@
 import express from 'express';
-import pino from 'pino';
 import request from 'supertest';
 import { AppError } from '../src/errors.js';
 import { requestLogger } from '../src/logger.js';
 import { errorHandler, notFound } from '../src/middleware/errors.js';
-import { buildApp } from './helpers.js';
-
-/** A logger that keeps each log line in memory so tests can read it. */
-function memoryLogger() {
-  const lines = [];
-  const logger = pino(
-    { level: 'error' },
-    { write: (line) => lines.push(JSON.parse(line)) },
-  );
-  return { logger, lines };
-}
+import { buildApp, memoryLogger } from './helpers.js';
 
 /** A tiny app with routes that fail on purpose, wired like the real one. */
 function appWithFailingRoutes(logger) {
