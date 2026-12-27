@@ -3,9 +3,10 @@ import { loadConfig } from '../src/config.js';
 const ATLAS_URI =
   'mongodb+srv://alice:s3cret-pass@cluster0.example.mongodb.net/market-analyzer';
 const JWT_SECRET = 'a-secret-of-at-least-32-characters';
+const TWO_FACTOR_KEY = 'c0ffee00'.repeat(8);
 
 /** The settings without a default. */
-const required = { MONGODB_URI: ATLAS_URI, JWT_SECRET };
+const required = { MONGODB_URI: ATLAS_URI, JWT_SECRET, TWO_FACTOR_KEY };
 
 describe('loadConfig', () => {
   it('reads valid settings and turns PORT into a number', () => {
@@ -14,6 +15,7 @@ describe('loadConfig', () => {
       PORT: '8080',
       MONGODB_URI: ATLAS_URI,
       JWT_SECRET,
+      TWO_FACTOR_KEY,
       LOG_LEVEL: 'warn',
       CLIENT_ORIGIN: 'https://app.example.com',
     });
@@ -23,6 +25,7 @@ describe('loadConfig', () => {
       port: 8080,
       mongodbUri: ATLAS_URI,
       jwtSecret: JWT_SECRET,
+      twoFactorKey: Buffer.from(TWO_FACTOR_KEY, 'hex'),
       logLevel: 'warn',
       clientOrigin: 'https://app.example.com',
     });
@@ -80,6 +83,15 @@ describe('loadConfig', () => {
     },
   );
 
+  it.each([undefined, '', 'c0ffee', 'not hexadecimal '.repeat(4)])(
+    'rejects %p as TWO_FACTOR_KEY',
+    (key) => {
+      expect(() => loadConfig({ ...required, TWO_FACTOR_KEY: key })).toThrow(
+        /TWO_FACTOR_KEY: (is required|must be 64 hexadecimal)/,
+      );
+    },
+  );
+
   it('never includes the value of a setting in its error message', () => {
     let message = '';
     try {
@@ -87,6 +99,7 @@ describe('loadConfig', () => {
         PORT: 'not-a-port',
         MONGODB_URI: ATLAS_URI,
         JWT_SECRET: 'short-s3cret',
+        TWO_FACTOR_KEY: 'short-k3y',
       });
     } catch (error) {
       message = error.message;
@@ -97,5 +110,6 @@ describe('loadConfig', () => {
     expect(message).not.toContain('s3cret-pass');
     expect(message).not.toContain('not-a-port');
     expect(message).not.toContain('short-s3cret');
+    expect(message).not.toContain('short-k3y');
   });
 });

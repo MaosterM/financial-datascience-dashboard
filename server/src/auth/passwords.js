@@ -12,7 +12,7 @@ const decoyHash = argon2.hash(randomBytes(32));
  * have an account.
  */
 export async function findUserWithPassword(filter, password) {
-  const user = await User.findOne(filter).select('+passwordHash');
+  const user = await User.findOne(filter).select('+passwordHash +twoFactor');
   const hash = user?.passwordHash ?? (await decoyHash);
 
   return (await argon2.verify(hash, password)) ? user : null;

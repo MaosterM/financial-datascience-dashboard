@@ -2,14 +2,19 @@ import argon2 from 'argon2';
 import { Router } from 'express';
 import { z } from 'zod';
 import { ACCESS_TOKEN_SECONDS, signAccessToken } from '../auth/access-token.js';
-import { Email, Password } from '../auth/fields.js';
+import { Code, Email, Password } from '../auth/fields.js';
 import { findUserWithPassword } from '../auth/passwords.js';
 import { endSession, refreshSession, startSession } from '../auth/sessions.js';
 import { AppError } from '../errors.js';
-import { notLoggedIn, requireAuth } from '../middleware/auth.js';
-import { passwordLimiter, signUpLimiter } from '../middleware/rate-limit.js';
+import { notLoggedIn, requireAuth, requireCode } from '../middleware/auth.js';
+import {
+  codeLimiter,
+  passwordLimiter,
+  signUpLimiter,
+} from '../middleware/rate-limit.js';
 import { validateBody } from '../middleware/validate.js';
 import { User } from '../models/user.js';
+import { createTwoFactorRouter } from './two-factor.js';
 
 const DUPLICATE_KEY = 11000;
 
@@ -21,11 +26,20 @@ const RegisterBody = z.object({
   }),
 });
 
-const LoginBody = z.object({ email: Email, password: Password });
+const LoginBody = z.object({
+  email: Email,
+  password: Password,
+  code: Code.optional(),
+});
 
 /** Built per app, because every app needs its own rate-limit counts. */
 export function createAuthRouter(config) {
   const router = Router();
+
+  // Shared by every route that takes a password or a code. Otherwise each
+  // route would give an attacker a fresh set of guesses.
+  const limitPasswords = passwordLimiter();
+  const checkCode = [codeLimiter(), requireCode(config)];
 
   const cookieOptions = {
     httpOnly: true, // scripts cannot read it, so an XSS bug cannot steal it
@@ -83,12 +97,12 @@ export function createAuthRouter(config) {
 
   router.post(
     '/login',
-    passwordLimiter(),
+    limitPasswords,
     validateBody(LoginBody),
-    async (req, res) => {
+    async (req, res, next) => {
       const { email, password } = req.body;
-      const user = await findUserWithPassword({ email }, password);
-      if (!user) {
+      req.account = await findUserWithPassword({ email }, password);
+      if (!req.account) {
         // Do not say which of the two is wrong.
         throw new AppError(
           401,
@@ -97,6 +111,11 @@ export function createAuthRouter(config) {
         );
       }
 
+      next();
+    },
+    checkCode,
+    async (req, res) => {
+      const user = req.account;
       await endSession(req.cookies.refresh_token);
       await setLoginCookies(res, user, await startSession(user));
       res.json({ user });
@@ -127,6 +146,12 @@ export function createAuthRouter(config) {
     clearLoginCookies(res);
     res.sendStatus(204);
   });
+
+  router.use(
+    '/2fa',
+    requireAuth(config),
+    createTwoFactorRouter(config, { limitPasswords, checkCode }),
+  );
 
   return router;
 }

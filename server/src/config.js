@@ -13,6 +13,12 @@ const EnvSchema = z.object({
   JWT_SECRET: z.string({ error: 'is required' }).min(32, {
     error: 'must be at least 32 random characters, see .env.example',
   }),
+  TWO_FACTOR_KEY: z
+    .string({ error: 'is required' })
+    .regex(/^[0-9a-f]{64}$/i, {
+      error: 'must be 64 hexadecimal characters, see .env.example',
+    })
+    .transform((hex) => Buffer.from(hex, 'hex')),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
@@ -40,15 +46,15 @@ export function loadConfig(env = process.env) {
     throw new Error(`Invalid environment variables:\n${problems}`);
   }
 
-  const { NODE_ENV, PORT, MONGODB_URI, JWT_SECRET, LOG_LEVEL, CLIENT_ORIGIN } =
-    result.data;
+  const settings = result.data;
 
   return Object.freeze({
-    nodeEnv: NODE_ENV,
-    port: PORT,
-    mongodbUri: MONGODB_URI,
-    jwtSecret: JWT_SECRET,
-    logLevel: LOG_LEVEL,
-    clientOrigin: CLIENT_ORIGIN,
+    nodeEnv: settings.NODE_ENV,
+    port: settings.PORT,
+    mongodbUri: settings.MONGODB_URI,
+    jwtSecret: settings.JWT_SECRET,
+    twoFactorKey: settings.TWO_FACTOR_KEY,
+    logLevel: settings.LOG_LEVEL,
+    clientOrigin: settings.CLIENT_ORIGIN,
   });
 }
