@@ -5,6 +5,7 @@ import { requestLogger } from './logger.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { rejectForeignOrigins } from './middleware/origin.js';
 import { generalLimiter } from './middleware/rate-limit.js';
+import { createAuthRouter } from './routes/auth.js';
 import { healthRouter } from './routes/health.js';
 
 /**
@@ -34,6 +35,8 @@ export function createApp({ config, logger }) {
   app.use(generalLimiter());
   app.use(rejectForeignOrigins(config.clientOrigin));
   app.use(express.json());
+
+  app.use('/auth', createAuthRouter());
 
   app.use(notFound);
   app.use(errorHandler);
