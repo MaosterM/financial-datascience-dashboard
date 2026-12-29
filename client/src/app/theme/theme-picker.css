@@ -1,0 +1,53 @@
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0 0 0.25rem;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+label {
+  position: relative;
+}
+
+span {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  border: 1px solid var(--control);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+label:not(:first-of-type) span {
+  border-left-width: 0;
+}
+
+label:first-of-type span {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+label:last-of-type span {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* Colour is not the only sign: the chosen theme is also bold and underlined. */
+:checked + span {
+  background: var(--beam-soft);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+:focus-visible + span {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  z-index: 1;
+}
