@@ -1,6 +1,53 @@
-<main>
-  <h1>Market Analyzer</h1>
-  <p>There is nothing to see here yet.</p>
+<a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to content</a>
+
+<header>
+  <a class="brand" routerLink="/">
+    <img src="favicon.svg" alt="" width="28" height="28" />
+    Fallibull
+  </a>
+  <button
+    #menuButton
+    type="button"
+    aria-controls="menu"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="toggleMenu()"
+  >
+    Menu
+  </button>
+
+  <div id="menu">
+    <nav aria-label="Main">
+      <ul>
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="current"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+          >
+            Overview
+          </a>
+        </li>
+        @for (area of areas; track area.path) {
+          <li>
+            <a
+              [routerLink]="['/', area.path]"
+              routerLinkActive="current"
+              ariaCurrentWhenActive="page"
+            >
+              {{ area.name }}
+              <small>Phase {{ area.plan[0].phase }}</small>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+    <app-theme-picker />
+  </div>
+</header>
+
+<main #main id="main" tabindex="-1">
+  <router-outlet />
 </main>
 
-<router-outlet />
+<footer>Forecasts are learning tools, not financial advice. No real money is involved.</footer>

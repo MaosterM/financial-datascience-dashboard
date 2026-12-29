@@ -1,0 +1,14 @@
+<div class="page">
+  <h1>{{ area().name }}</h1>
+  <p class="lead">{{ area().summary }}</p>
+
+  <h2>Not built yet</h2>
+  <ul class="rows">
+    @for (step of area().plan; track step.phase) {
+      <li>
+        <strong>Phase {{ step.phase }}</strong>
+        <span>{{ step.adds }}</span>
+      </li>
+    }
+  </ul>
+</div>

@@ -2,7 +2,7 @@
   "name": "server",
   "version": "1.0.0",
   "private": true,
-  "description": "A simple Express server for the financial data science dashboard",
+  "description": "The Express server of Fallibull",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../.env src/server.js",
     "format": "prettier --write .",

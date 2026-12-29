@@ -69,10 +69,10 @@ describe('POST /auth/2fa/setup', () => {
     expect(link.protocol).toBe('otpauth:');
     expect(link.host).toBe('totp');
     expect(decodeURIComponent(link.pathname)).toBe(
-      '/Market Analyzer:alice@example.com',
+      '/Fallibull:alice@example.com',
     );
     expect(link.searchParams.get('secret')).toBe(secret);
-    expect(link.searchParams.get('issuer')).toBe('Market Analyzer');
+    expect(link.searchParams.get('issuer')).toBe('Fallibull');
   });
 
   it('stores the secret encrypted', async () => {
