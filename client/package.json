@@ -2,7 +2,7 @@
   "name": "client",
   "version": "0.0.0",
   "private": true,
-  "description": "The Angular client of the financial data science dashboard",
+  "description": "The Angular client of Fallibull",
   "scripts": {
     "build": "ng build",
     "format": "prettier --write .",

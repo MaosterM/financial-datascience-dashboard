@@ -7,6 +7,6 @@ describe('App', () => {
     await fixture.whenStable();
 
     const page: HTMLElement = fixture.nativeElement;
-    expect(page.querySelector('h1')?.textContent).toBe('Market Analyzer');
+    expect(page.querySelector('h1')?.textContent).toBe('Fallibull');
   });
 });

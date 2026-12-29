@@ -1,9 +1,12 @@
-# Financial Data Science Dashboard
+# Fallibull
 
 [![CI](https://github.com/MaosterM/financial-datascience-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/MaosterM/financial-datascience-dashboard/actions/workflows/ci.yml)
 
 A full-stack market analyzer for stocks, FX and crypto, with probabilistic
 FX forecasts that are evaluated honestly against a random-walk baseline.
+
+The name joins *fallible* and *bull*: every forecast can be wrong, and the
+app will show when pure chance would have done better.
 
 ## Status
 

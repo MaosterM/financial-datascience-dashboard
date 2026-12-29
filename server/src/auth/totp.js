@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 
 const STEP_MS = 30 * 1000;
-const ISSUER = 'Market Analyzer';
+const ISSUER = 'Fallibull';
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 /**
