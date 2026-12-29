@@ -1,0 +1,66 @@
+figure {
+  margin: 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: clamp(6rem, 17vw, 13rem);
+  fill: var(--beam);
+}
+
+figcaption {
+  padding: 0.5rem var(--gutter) 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  text-align: right;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  svg {
+    animation: open 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes open {
+    from {
+      transform: scaleY(0.02);
+    }
+  }
+}
+
+li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+li a {
+  font-weight: 700;
+}
+
+/* The whole row is the link. */
+li a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.phase,
+.summary {
+  color: var(--ink-soft);
+}
+
+.summary {
+  grid-column: 1 / -1;
+}
+
+@media (width >= 40rem) {
+  li {
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+  }
+
+  .summary {
+    grid-area: 1 / 2;
+  }
+}

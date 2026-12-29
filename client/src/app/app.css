@@ -1,0 +1,143 @@
+/* Small screens first: a bar at the top, and a menu that opens below it. */
+:host {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1;
+  padding: 0.75rem 1rem;
+  background: var(--beam);
+  color: var(--on-beam);
+  font-weight: 700;
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-100%);
+}
+
+header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 0.75rem var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#menu {
+  display: none;
+  grid-column: 1 / -1;
+  gap: 1.25rem;
+  padding: 0.75rem 0 0.5rem;
+}
+
+button[aria-expanded='true'] {
+  background: var(--beam-soft);
+}
+
+button[aria-expanded='true'] + #menu {
+  display: grid;
+}
+
+nav ul {
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+nav a.current {
+  background: var(--beam-soft);
+  font-weight: 700;
+}
+
+small {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+nav a.current small {
+  color: inherit;
+}
+
+main:focus {
+  outline: none;
+}
+
+footer {
+  padding: 1.5rem var(--gutter);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* Large screens: the bar becomes a column that stays in view. */
+@media (width >= 56rem) {
+  :host {
+    grid-template: 1fr auto / 15rem minmax(0, 1fr);
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    grid-row: 1 / -1;
+    grid-template: auto 1fr / minmax(0, 1fr);
+    height: 100dvh;
+    padding: 1.25rem 1rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding: 0 0.75rem;
+  }
+
+  button {
+    display: none;
+  }
+
+  #menu {
+    display: grid;
+    align-content: space-between;
+    align-self: stretch;
+  }
+}
