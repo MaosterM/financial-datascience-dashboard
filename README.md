@@ -13,7 +13,9 @@ app will show when pure chance would have done better.
 This project is being rebuilt from scratch. Phases 1 and 2 are complete: the
 server lets people create an account, log in, stay logged in and turn on
 two-factor login. **Phase 3 (the Angular client) is in progress:** so far the
-client only shows its name. Automated tests run on every pull request.
+client has its navigation, a light and a dark theme, and a page for each
+planned area that says when it comes. Automated tests run on every pull
+request.
 
 Changing or resetting a password is not possible yet, and there is no ML
 service.
@@ -32,7 +34,7 @@ Mongoose, and the start of the Angular client. Everything else is planned.
 
 | Path | Purpose |
 |---|---|
-| `client/` | Angular client: one page with the name of the app |
+| `client/` | Angular client: navigation, themes and a page for each planned area |
 | `server/` | Express server: health check and accounts |
 | `ml/` | FastAPI service for models and backtests (planned, empty) |
 | `.env.example` | The environment variables the server needs, with placeholder values |
@@ -171,6 +173,11 @@ the finished site to `client/dist/`.
 Tests sit next to the code they test, in files that end in `.spec.ts`. They
 run with [Vitest](https://vitest.dev) in Node, on a simulated page (jsdom).
 `npx ng test` keeps running and repeats them after every change.
+
+`client/src/styles.css` holds the colours of both themes and the sizes that
+pages share ([why](docs/adr/0006-own-css-with-design-tokens.md)).
+`client/src/app/areas/areas.ts` lists the areas that are still to come: the
+navigation, the overview and their pages all follow from it.
 
 ### Logs and errors
 
